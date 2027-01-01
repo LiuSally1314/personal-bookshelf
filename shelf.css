@@ -1,0 +1,31 @@
+:root { color-scheme: light; color: #263331; background: #f6f4ee; font: 16px/1.55 system-ui, sans-serif; }
+* { box-sizing: border-box; }
+body { max-width: 78rem; margin: auto; padding: clamp(1rem, 4vw, 3rem); }
+header { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: .75rem; border-bottom: 1px solid #c9d0c8; margin-bottom: 1.5rem; }
+h1 { font-family: Georgia, "Songti SC", serif; font-size: clamp(2rem, 6vw, 3.8rem); margin: 0 0 .5rem; }
+a { color: #256358; }
+.filters { display: flex; flex-wrap: wrap; gap: .75rem; }
+.filters label { display: grid; gap: .25rem; font-weight: 600; }
+.filters label:first-child { flex: 1 1 16rem; }
+input, select, button { font: inherit; color: inherit; }
+input, select { min-width: 0; border: 1px solid #8a9a90; background: #fffdfa; padding: .55rem .7rem; border-radius: .45rem; }
+#status, .byline { color: #50615a; }
+#shelf { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 9rem), 1fr)); gap: clamp(.65rem, 2.5vw, 1.4rem); }
+.card { border: 1px solid #d7ddd4; border-radius: .65rem; padding: .65rem; background: #fffdfa; text-align: left; cursor: pointer; align-content: start; }
+.card:hover { border-color: #427569; }
+.card strong, .byline { display: block; overflow-wrap: anywhere; }
+.card strong { margin-top: .55rem; }
+.byline { font-size: .86rem; margin-top: .25rem; }
+.cover { display: grid; place-items: center; aspect-ratio: 3 / 4; border-radius: .3rem; background: #e5ece4; color: #52635c; text-align: center; overflow: hidden; }
+.cover img { display: block; width: 100%; height: 100%; object-fit: contain; }
+dialog { width: min(42rem, calc(100% - 2rem)); max-height: 90dvh; border: 1px solid #8a9a90; border-radius: .75rem; background: #fffdfa; color: inherit; padding: 1.25rem; }
+dialog::backdrop { background: #1d2b28a8; }
+dialog form { display: flex; justify-content: end; }
+dialog button { padding: .3rem .8rem; cursor: pointer; }
+dialog h2 { margin-top: .5rem; }
+dialog dl { display: grid; grid-template-columns: max-content 1fr; gap: .35rem .8rem; }
+dialog dt { font-weight: 600; }
+dialog dd { margin: 0; overflow-wrap: anywhere; }
+dialog .cover { width: min(100%, 10rem); }
+.book-text { white-space: pre-wrap; overflow-wrap: anywhere; }
+:focus-visible { outline: 3px solid #317a6a; outline-offset: 3px; }

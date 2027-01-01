@@ -1,1 +1,26 @@
-<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>个人藏书</title><style>body{font:16px system-ui,sans-serif;background:#f5f3ef;color:#252525;max-width:1200px;margin:auto;padding:24px}input{padding:12px;width:min(90%,480px);font:inherit;border:1px solid #aaa;border-radius:8px}main{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:20px;margin-top:24px}article{background:white;border-radius:12px;padding:14px;box-shadow:0 2px 8px #0001}figure{margin:0;aspect-ratio:3/4;background:#e9e5dc;display:grid;place-items:center;text-align:center;padding:12px;box-sizing:border-box}img{width:100%;height:100%;object-fit:contain}small{color:#666}a{color:#245b83}h2{font-size:16px}</style><h1>个人藏书</h1><p id="stats" role="status">加载中</p><input id="q" aria-label="搜索书籍" placeholder="搜索书名、作者、ISBN"><p><a href="books.md">Markdown 目录</a></p><main id="grid"></main><script>fetch('books.json',{cache:'no-store'}).then(r=>{if(!r.ok)throw Error();return r.json()}).then(books=>{const q=document.querySelector('#q'),grid=document.querySelector('#grid'),stats=document.querySelector('#stats');function render(){const list=books.filter(b=>JSON.stringify(b).toLowerCase().includes(q.value.toLowerCase()));stats.textContent='共 '+books.length+' 本 · 定价 ¥'+books.reduce((s,b)=>s+b.price,0).toFixed(2)+' · 当前显示 '+list.length+' 本';grid.replaceChildren();for(const b of list){const a=document.createElement('article'),f=document.createElement('figure'),h=document.createElement('h2'),p=document.createElement('p'),s=document.createElement('small'),link=document.createElement('a');f.textContent='封面待补充';if(b.cover){const im=new Image();im.alt=b.title;im.src=b.cover;im.onerror=()=>f.textContent='封面暂不可用';f.replaceChildren(im)}h.textContent=b.title;p.textContent=b.author+' · '+b.publisher;s.textContent=b.isbn+' · ¥'+b.price.toFixed(2);link.href='https://www.google.com/search?tbm=isch&q='+encodeURIComponent(b.isbn+' '+b.title);link.textContent='搜索封面';link.target='_blank';link.rel='noopener noreferrer';a.append(f,h,p,s,document.createElement('br'),link);grid.append(a)}}q.addEventListener('input',render);render()}).catch(()=>document.querySelector('#stats').textContent='目录加载失败，请刷新重试');</script></html>
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>个人藏书</title>
+  <link rel="stylesheet" href="shelf.css">
+  <script src="shelf.js" defer></script>
+</head>
+<body>
+  <header>
+    <h1>个人藏书</h1>
+    <a href="books.md">Markdown 目录</a>
+  </header>
+  <section class="filters" aria-label="筛选书籍">
+    <label>搜索书籍<input id="query" type="search" placeholder="书名、作者、出版社或 ISBN"></label>
+    <label>分类<select id="category"><option value="">全部分类</option></select></label>
+  </section>
+  <p id="status" role="status">正在加载目录…</p>
+  <main id="shelf"></main>
+  <dialog id="details" aria-labelledby="book-title">
+    <form method="dialog"><button type="submit" autofocus>关闭</button></form>
+    <div id="book-details"></div>
+  </dialog>
+</body>
+</html>

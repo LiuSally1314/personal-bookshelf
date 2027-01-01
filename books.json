@@ -7,7 +7,8 @@
     "publisher": "中国科学技术大学出版社",
     "price": 65,
     "cover": null,
-    "verification": "历史登记，待复核"
+    "verification": "历史登记，待复核",
+    "category": "数学"
   },
   {
     "id": 2,
@@ -17,7 +18,8 @@
     "publisher": "高等教育出版社",
     "price": 46.4,
     "cover": null,
-    "verification": "历史登记，待复核"
+    "verification": "历史登记，待复核",
+    "category": "数学"
   },
   {
     "id": 3,
@@ -27,7 +29,8 @@
     "publisher": "高等教育出版社",
     "price": 39.2,
     "cover": null,
-    "verification": "历史登记，待复核"
+    "verification": "历史登记，待复核",
+    "category": "数学"
   },
   {
     "id": 4,
@@ -37,7 +40,8 @@
     "publisher": "高等教育出版社",
     "price": 46.5,
     "cover": null,
-    "verification": "历史登记，待复核"
+    "verification": "历史登记，待复核",
+    "category": "数学"
   },
   {
     "id": 5,
@@ -47,7 +51,8 @@
     "publisher": "高等教育出版社",
     "price": 33.5,
     "cover": null,
-    "verification": "历史登记，待复核"
+    "verification": "历史登记，待复核",
+    "category": "数学"
   },
   {
     "id": 6,
@@ -57,7 +62,8 @@
     "publisher": "高等教育出版社",
     "price": 47.6,
     "cover": null,
-    "verification": "历史登记，待复核"
+    "verification": "历史登记，待复核",
+    "category": "数学"
   },
   {
     "id": 7,
@@ -67,7 +73,8 @@
     "publisher": "高等教育出版社",
     "price": 39.4,
     "cover": null,
-    "verification": "历史登记，待复核"
+    "verification": "历史登记，待复核",
+    "category": "数学"
   },
   {
     "id": 8,
@@ -77,6 +84,7 @@
     "publisher": "化学工业出版社",
     "price": 49.8,
     "cover": null,
-    "verification": "历史登记，待复核"
+    "verification": "历史登记，待复核",
+    "category": "化学"
   }
 ]
