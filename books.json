@@ -1,0 +1,82 @@
+[
+  {
+    "id": 1,
+    "isbn": "9787312031311",
+    "title": "数学分析教程（第3版·下册）",
+    "author": "常庚哲、史济怀",
+    "publisher": "中国科学技术大学出版社",
+    "price": 65,
+    "cover": null,
+    "verification": "历史登记，待复核"
+  },
+  {
+    "id": 2,
+    "isbn": "9787040604214",
+    "title": "高等数学习题全解指导（第八版·上册）",
+    "author": "同济大学数学科学学院",
+    "publisher": "高等教育出版社",
+    "price": 46.4,
+    "cover": null,
+    "verification": "历史登记，待复核"
+  },
+  {
+    "id": 3,
+    "isbn": "9787040604221",
+    "title": "高等数学习题全解指导（第八版·下册）",
+    "author": "同济大学数学科学学院",
+    "publisher": "高等教育出版社",
+    "price": 39.2,
+    "cover": null,
+    "verification": "历史登记，待复核"
+  },
+  {
+    "id": 4,
+    "isbn": "9787040588682",
+    "title": "高等数学（第八版·下册）",
+    "author": "同济大学数学科学学院",
+    "publisher": "高等教育出版社",
+    "price": 46.5,
+    "cover": null,
+    "verification": "历史登记，待复核"
+  },
+  {
+    "id": 5,
+    "isbn": "9787040396621",
+    "title": "高等数学（第七版·下册）",
+    "author": "同济大学数学系",
+    "publisher": "高等教育出版社",
+    "price": 33.5,
+    "cover": null,
+    "verification": "历史登记，待复核"
+  },
+  {
+    "id": 6,
+    "isbn": "9787040396638",
+    "title": "高等数学（第七版·上册）",
+    "author": "同济大学数学系",
+    "publisher": "高等教育出版社",
+    "price": 47.6,
+    "cover": null,
+    "verification": "历史登记，待复核"
+  },
+  {
+    "id": 7,
+    "isbn": "9787040396928",
+    "title": "高等数学习题全解指南（第七版·下册）",
+    "author": "同济大学数学系",
+    "publisher": "高等教育出版社",
+    "price": 39.4,
+    "cover": null,
+    "verification": "历史登记，待复核"
+  },
+  {
+    "id": 8,
+    "isbn": "9787122356970",
+    "title": "化学与社会生活",
+    "author": "景崤壁、吴林韬（待核实）",
+    "publisher": "化学工业出版社",
+    "price": 49.8,
+    "cover": null,
+    "verification": "历史登记，待复核"
+  }
+]
