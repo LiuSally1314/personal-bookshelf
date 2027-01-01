@@ -7,6 +7,7 @@ import json
 import os
 from pathlib import Path
 import re
+import subprocess
 import unicodedata
 from tempfile import NamedTemporaryFile
 from time import sleep
@@ -128,7 +129,7 @@ def render(books):
         for key in ("description", "contents"):
             if book.get(key):
                 lines.extend(["", f"### {FIELDS[key]}", "",
-                              "  \n".join(markdown_text(line) for line in book[key].splitlines())])
+                              "<br>\n".join(markdown_text(line) for line in book[key].splitlines())])
     write(MARKDOWN, "\n".join(lines) + "\n")
 
 
@@ -139,7 +140,7 @@ def persist(books):
 
 def challenge(page):
     host = urlsplit(page.url).hostname
-    return (host == "accounts.douban.com" or
+    return (host in {"accounts.douban.com", "sec.douban.com"} or
             bool(re.search("验证码|安全验证|异常请求|登录豆瓣", page.title())) or
             page.locator('input[name="captcha-solution"], iframe[src*="captcha"], #captcha_image, #tcaptcha_iframe').first.is_visible())
 
@@ -204,7 +205,7 @@ DETAIL = """() => {
         }
         fields[name] = (value.trim() || (label.parentElement !== info
             ? label.parentElement.textContent.replace(label.textContent, '').trim() : ''))
-            .replace(/\\s+/g, ' ');
+            .replace(/^[:：]\\s*/, '').replace(/\\s+/g, ' ');
     }
     const text = selector => {
         const element = document.querySelector(selector);
@@ -220,10 +221,12 @@ DETAIL = """() => {
     };
     return {
         fields, title: document.querySelector('h1 [property="v:itemreviewed"], h1 span')?.textContent.trim(),
+        subtitle: document.querySelector('#wrapper [property="v:subtitle"]')?.textContent.trim(),
         description: text('#link-report .all.hidden .intro, #link-report .all .intro') ||
             text('#link-report .intro'),
         contents: text('[id^="dir_"][id$="_full"]') || text('[id^="dir_"][id$="_short"]'),
-        cover: document.querySelector('#mainpic a.nbg[href]')?.href || document.querySelector('#mainpic img')?.src
+        covers: Array.from(document.querySelectorAll('#mainpic a.nbg[href], #mainpic img[src]'),
+                           node => node.href || node.src)
     };
 }"""
 
@@ -234,9 +237,13 @@ def qualifiers(title, pattern):
 
 
 def matched_details(page, isbn, book, headless):
-    urls = search_results(page, isbn, headless)
+    previous = book.get("douban", {}).get("url", "")
+    def candidates():
+        if SUBJECT.fullmatch(previous):
+            yield previous
+        yield from (url for url in search_results(page, isbn, headless) if url != previous)
     rejected = []
-    for url in urls:
+    for url in candidates():
         response = page.goto(url, wait_until="domcontentloaded")
         allow_human(page, response, headless)
         if not SUBJECT.fullmatch(page.url):
@@ -256,7 +263,7 @@ def matched_details(page, isbn, book, headless):
             rejected.append(f'详情 ISBN {fields.get("ISBN") or "缺失"}')
             continue
         title = detail.get("title") or ""
-        subtitle = fields.get("副标题", "")
+        subtitle = fields.get("副标题") or detail.get("subtitle") or ""
         edition = fields.get("版次") or fields.get("版本") or ""
         combined = " ".join([title, subtitle, edition])
         for pattern in (r"([上中下])册", r"第\s*([0-9０-９一二三四五六七八九十]+)\s*版"):
@@ -267,13 +274,20 @@ def matched_details(page, isbn, book, headless):
         else:
             if not edition:
                 edition = next(iter(re.findall(r"第\s*[0-9０-９一二三四五六七八九十]+\s*版", combined)), "")
+            originals = []
+            if response and response.ok:
+                originals = page.evaluate("""markup => {
+                    const html = new DOMParser().parseFromString(markup, 'text/html');
+                    return Array.from(html.querySelectorAll('#mainpic a.nbg[href], #mainpic img[src]'),
+                                      node => node.getAttribute('href') || node.getAttribute('src'));
+                }""", response.text())
             return {
                 "title": f"{title}：{subtitle}" if title and subtitle and subtitle not in title else title or subtitle,
                 "author": fields.get("作者"), "publisher": fields.get("出版社"),
                 "published": fields.get("出版时间") or fields.get("出版年") or fields.get("出版日期"),
                 "edition": edition, "pages": fields.get("页数"), "price": fields.get("定价"),
                 "description": detail.get("description"), "contents": detail.get("contents"),
-            }, page.url, detail.get("cover")
+            }, page.url, list(dict.fromkeys(originals + detail["covers"]))
         rejected.append(f"版次或册别冲突：{combined}")
     raise CollectionError("；".join(rejected) or "豆瓣没有返回图书搜索结果")
 
@@ -301,23 +315,36 @@ def valid_cover(book):
     return True
 
 
-def download_cover(page, isbn, url):
-    parsed = urlsplit(url or "")
-    if (parsed.scheme != "https" or not (parsed.hostname or "").endswith(".doubanio.com")
-            or not re.search(r"/s\d+\.(?:jpe?g|png|webp|gif)$", parsed.path, re.I)):
-        raise CollectionError("详情页未提供可验证的图书封面")
-    response = page.request.get(url, headers={"Referer": page.url}, max_redirects=0, timeout=15000)
-    try:
-        if not response.ok or not response.headers.get("content-type", "").startswith("image/"):
-            raise CollectionError(f"封面请求未返回图片（HTTP {response.status}）")
-        data = response.body()
-        extension = verified_image(data)
-    finally:
-        response.dispose()
-    path = f"covers/{isbn}.{extension}"
-    (ROOT / "covers").mkdir(exist_ok=True)
-    write(ROOT / path, data)
-    return path
+def download_cover(page, isbn, urls):
+    errors = []
+    for url in urls:
+        parsed = urlsplit(url)
+        if (parsed.scheme != "https" or not (parsed.hostname or "").endswith(".doubanio.com")
+                or not re.search(r"/s\d+\.(?:jpe?g|png|webp|gif)$", parsed.path, re.I)):
+            continue
+        try:
+            with NamedTemporaryFile() as temporary:
+                result = subprocess.run(
+                    ["curl", "--silent", "--show-error", "--fail", "--proto", "=https",
+                     "--max-time", "15", "--max-filesize", "10485760", "--referer", page.url,
+                     "--output", temporary.name, "--write-out", "%{content_type}", "--", url],
+                    capture_output=True, timeout=17, check=True,
+                )
+                if not result.stdout.startswith(b"image/"):
+                    raise CollectionError("封面请求未返回图片")
+                data = temporary.read()
+                extension = verified_image(data)
+        except subprocess.CalledProcessError as exc:
+            errors.append(exc.stderr.decode("utf-8", errors="replace").strip())
+            continue
+        except (CollectionError, subprocess.TimeoutExpired, OSError, ValueError, SyntaxError) as exc:
+            errors.append(str(exc).splitlines()[0])
+            continue
+        path = f"covers/{isbn}.{extension}"
+        (ROOT / "covers").mkdir(exist_ok=True)
+        write(ROOT / path, data)
+        return path, url
+    raise CollectionError("；".join(dict.fromkeys(errors)) or "详情页未提供可验证的图书封面")
 
 
 def normalize(value, key):
@@ -343,6 +370,8 @@ def preserve(book, details, source):
         else:
             differences.pop(key, None)
     book["douban"] = {"url": source, "differences": differences}
+    if previous.get("url") == source and previous.get("cover_url"):
+        book["douban"]["cover_url"] = previous["cover_url"]
     book["verification"] = "豆瓣详情 ISBN 已核对"
 
 
@@ -361,6 +390,7 @@ def collect(args, books):
     with sync_playwright() as playwright:
         context = playwright.chromium.launch_persistent_context(
             str(LOCAL / "chromium"), headless=args.headless)
+        interrupted = False
         try:
             page = context.pages[0] if context.pages else context.new_page()
             page.set_default_timeout(25000)
@@ -370,12 +400,12 @@ def collect(args, books):
                 for attempt in range(1, args.attempts + 1):
                     print(f"{isbn} 尝试 {attempt}/{args.attempts}", flush=True)
                     try:
-                        details, source, cover_url = matched_details(page, isbn, book, args.headless)
+                        details, source, cover_urls = matched_details(page, isbn, book, args.headless)
                         preserve(book, details, source)
                         books[isbn] = book
                         persist(books)
                         if not valid_cover(book):
-                            book["cover"] = download_cover(page, isbn, cover_url)
+                            book["cover"], book["douban"]["cover_url"] = download_cover(page, isbn, cover_urls)
                             persist(books)
                         error = ""
                         break
@@ -394,8 +424,15 @@ def collect(args, books):
                 save_json(checkpoint, state)
                 print(f"{isbn} {'待重试' if error else '信息与封面已验收'}", flush=True)
                 sleep(1)
+        except KeyboardInterrupt:
+            interrupted = True
+            raise
         finally:
-            context.close()
+            try:
+                context.close()
+            except Exception:
+                if not interrupted:
+                    raise
     print(f"所选 {len(selected)} 本，新处理 {len(pending)} 本，待重试 {failures} 本")
     return int(bool(failures))
 

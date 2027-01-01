@@ -26,7 +26,7 @@ python bookshelf.py collect --refresh --attempts 3
 
 默认从 `books.json` 读取整份藏书目录。JSON 缺失时从 `books.md` 导入书目。批量输入的 ISBN 会规范化、校验和去重。命令打开独立的 Chromium 浏览器配置，登录状态保存在本地 `.bookshelf/chromium/`。检测到登录或验证码时，请在 Chromium 中处理，然后回终端按回车。使用 `--headless` 时，遇到需要人工处理的页面会记录进度并退出。
 
-每本书的采集状态保存在 `.bookshelf/checkpoint.json`。直接重跑会处理失败或未完成的书目，`--refresh` 会重新查询已完成的 ISBN。若详情 ISBN 或明确标注的版次、册别不符，该候选页面会被跳过。已有字段保留在原位置，详情页来源和差异记录在 `douban` 字段中。已匹配详情页但封面失败的书籍也会保存信息，下次补采封面。登录状态和进度文件留在本机。
+每本书的采集状态保存在 `.bookshelf/checkpoint.json`。直接重跑会处理失败或未完成的书目，`--refresh` 会重新核对已完成的 ISBN。若详情 ISBN 或明确标注的版次、册别不符，该候选页面会被跳过。已有字段保留在原位置，详情页来源和差异记录在 `douban` 字段中。已匹配详情页但封面失败的书籍也会保存信息，下次从已核对的详情页继续补采封面。登录状态和进度文件留在本机。
 
 ## GitHub Pages
 
